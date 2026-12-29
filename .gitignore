@@ -4,3 +4,6 @@ __pycache__/
 
 # NOTE: trace screenshots (traces/**/step_*.png) are REQUIRED submission
 # artifacts and must stay committed — do not add a blanket *.png rule.
+
+# Generated demo video (uploaded to a public link; not a repo artifact)
+demo_video/
