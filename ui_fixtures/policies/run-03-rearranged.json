@@ -1,0 +1,15 @@
+{
+  "run_id": "run-03-rearranged",
+  "variant": "layout_rearranged",
+  "note": "Mock-policy script for tests/selftest.py ONLY. Not VisionPsy2 output; never counts towards RESULTS.md.",
+  "actions": [
+    {
+      "action": "click",
+      "label": "Approve Payout",
+      "context": "INV-1042"
+    },
+    {
+      "action": "done"
+    }
+  ]
+}

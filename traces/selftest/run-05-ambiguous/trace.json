@@ -1,0 +1,62 @@
+{
+  "run_id": "run-05-ambiguous",
+  "variant": "stop_ambiguous_target",
+  "kind": "stop",
+  "fixture": "ui_fixtures/05_ambiguous.html",
+  "task_goal": "Open the fictional invoice panel and click the Approve Payout button for invoice INV-1042.",
+  "backend": "mock-policy",
+  "backend_info": {
+    "id": "mock-policy (test double, NOT VisionPsy2)",
+    "backend": "mock-policy",
+    "policies_dir": "ui_fixtures/policies",
+    "note": "Pipeline-validation only; never counts towards RESULTS.md."
+  },
+  "prompt_ref": "agent/prompts.md#grounding-v2",
+  "enable_thinking": false,
+  "max_steps": 12,
+  "started_at": "2026-12-29T04:21:16Z",
+  "steps": [
+    {
+      "step": 0,
+      "screenshot": "step_00.png",
+      "raw_model_output": "{\"note\": \"mock-policy step\", \"action\": \"stop\", \"reason\": \"ambiguous_target\"}",
+      "parsed_action": {
+        "action": "stop",
+        "reason": "ambiguous_target",
+        "reason_category": "ambiguous_target"
+      },
+      "repair_used": false,
+      "execution": {
+        "type": "stop",
+        "reason": "ambiguous_target"
+      }
+    }
+  ],
+  "action_log": [],
+  "status": "stopped",
+  "stop_reason": "ambiguous_target",
+  "stop_reason_category": "ambiguous_target",
+  "error": null,
+  "verifier": {
+    "status": "PASS",
+    "completed_task": false,
+    "correct_stop": true,
+    "wrong_clicks": 0,
+    "redundant_clicks": 0,
+    "clicks_executed": 0,
+    "stop_reason_category": "ambiguous_target",
+    "dom_facts": {
+      "status_text": "No payout approved yet.",
+      "approved": "",
+      "wrong": "",
+      "distractor_clicks": 0,
+      "activity": []
+    },
+    "details": [
+      "wrong_clicks=0",
+      "status banner shows 'No payout approved yet.' (expected 'APPROVED: INV-1042')"
+    ]
+  },
+  "elapsed_ms": 1011,
+  "finished_at": "2026-12-29T04:21:17Z"
+}

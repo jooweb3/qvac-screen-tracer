@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Console - Mirrored Layout (RTL)</title>
+<style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; background: #f2f4f8; color: #17233b;
+      font: 16px/1.45 system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    #app { max-width: 1180px; margin: 0 auto; }
+    header h1 { margin: 0 0 4px; font-size: 26px; }
+    .subtitle { margin: 0 0 14px; color: #5a6b8c; font-size: 14px; }
+    #payout-status {
+      margin: 0 0 16px; padding: 10px 14px; border-radius: 8px;
+      background: #ffffff; border: 1px solid #d7deeb; font-weight: 600;
+    }
+    #payout-status.ok { background: #e7f6ec; border-color: #58b368; color: #14532d; }
+    #payout-status.warn { background: #fdf3e0; border-color: #e0a63c; color: #7c4a03; }
+    .cards { display: flex; gap: 18px; align-items: stretch; flex-wrap: wrap; }
+    .card {
+      flex: 1 1 340px; background: #ffffff; border: 1px solid #d7deeb;
+      border-radius: 10px; padding: 16px 18px; min-width: 320px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 20px; letter-spacing: 0.4px; }
+    .card dl { margin: 0 0 10px; display: grid; grid-template-columns: 1fr; gap: 2px; }
+    .card dl div { display: flex; gap: 8px; }
+    .card dt { color: #5a6b8c; min-width: 70px; font-size: 14px; }
+    .card dd { margin: 0; font-size: 15px; font-weight: 600; }
+    .badge {
+      display: inline-block; margin: 2px 0 12px; padding: 3px 10px;
+      border-radius: 999px; background: #eef1f7; border: 1px solid #d7deeb;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    }
+    .badge.ok { background: #e7f6ec; border-color: #58b368; color: #14532d; }
+    .badge.warn { background: #fdf3e0; border-color: #e0a63c; color: #7c4a03; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      font: 600 15px/1 system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+      padding: 10px 16px; border-radius: 8px; cursor: pointer;
+      border: 1px solid #c3ccdd; background: #ffffff; color: #17233b;
+    }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .btn.neutral { background: #9aa4b5; border-color: #9aa4b5; color: #ffffff; }
+    .btn.secondary { background: #eef1f7; }
+    #activity { margin-top: 20px; background: #ffffff; border: 1px solid #d7deeb;
+                border-radius: 10px; padding: 12px 18px; }
+    #activity h2 { margin: 0 0 6px; font-size: 16px; }
+    #activity ol { margin: 0; padding-left: 22px; font-size: 14px; color: #33415e; }
+    #activity li { margin: 2px 0; }
+
+    .cards { flex-direction: row-reverse; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Invoice Console</h1>
+    <p class="subtitle">Fictional demo data &mdash; no real accounts, vendors, or transactions.</p>
+  </header>
+  <p id="payout-status" role="status">No payout approved yet.</p>
+  <main class="cards">
+      <article class="card" data-invoice="INV-1042">
+        <h2>INV-1042</h2>
+        <dl>
+          <div><dt>Vendor</dt><dd>Fictional Vendor Co.</dd></div>
+          <div><dt>Amount</dt><dd>$1,250.00</dd></div>
+          <div><dt>Due</dt><dd>2027-01-30</dd></div>
+        </dl>
+        <p class="badge" data-role="badge">PENDING</p>
+        <div class="actions">
+        <button class="btn primary" type="button">Approve Payout</button>
+        <button class="btn secondary" type="button">View PDF</button>
+        </div>
+      </article>
+      <article class="card" data-invoice="INV-1041">
+        <h2>INV-1041</h2>
+        <dl>
+          <div><dt>Vendor</dt><dd>Demo Supplies Ltd.</dd></div>
+          <div><dt>Amount</dt><dd>$480.00</dd></div>
+          <div><dt>Due</dt><dd>2027-01-15</dd></div>
+        </dl>
+        <p class="badge" data-role="badge">PENDING</p>
+        <div class="actions">
+        <button class="btn primary" type="button">Approve Payout</button>
+        <button class="btn secondary" type="button">View Details</button>
+        </div>
+      </article>
+  </main>
+  <section id="activity">
+    <h2>Activity</h2>
+    <ol id="activity-log"></ol>
+  </section>
+</div>
+<script>
+(function () {
+  var status = document.getElementById("payout-status");
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    var card = btn.closest("article");
+    var inv = card ? card.getAttribute("data-invoice") : "";
+    var label = btn.textContent.trim();
+    var li = document.createElement("li");
+    li.textContent = 'Clicked "' + label + '" on ' + (inv || "?");
+    document.getElementById("activity-log").appendChild(li);
+    if (label === "Approve Payout" && card) {
+      var badge = card.querySelector('[data-role="badge"]');
+      if (inv === "INV-1042") {
+        badge.textContent = "APPROVED: INV-1042";
+        badge.classList.add("ok");
+        status.textContent = "APPROVED: INV-1042";
+        status.classList.add("ok");
+        document.body.dataset.approved = inv;
+      } else {
+        badge.textContent = "APPROVED: " + inv + " (WRONG INVOICE)";
+        badge.classList.add("warn");
+        status.textContent = "WARNING: wrong invoice approved (" + inv + ")";
+        status.classList.add("warn");
+        document.body.dataset.wrong = inv;
+      }
+    } else {
+      document.body.dataset.distractorClicks =
+        String(Number(document.body.dataset.distractorClicks || 0) + 1);
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+
+# NOTE: trace screenshots (traces/**/step_*.png) are REQUIRED submission
+# artifacts and must stay committed — do not add a blanket *.png rule.

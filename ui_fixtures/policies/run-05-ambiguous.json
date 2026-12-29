@@ -1,0 +1,11 @@
+{
+  "run_id": "run-05-ambiguous",
+  "variant": "stop_ambiguous_target",
+  "note": "Mock-policy script for tests/selftest.py ONLY. Not VisionPsy2 output; never counts towards RESULTS.md.",
+  "actions": [
+    {
+      "action": "stop",
+      "reason": "ambiguous_target"
+    }
+  ]
+}

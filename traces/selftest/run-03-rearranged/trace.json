@@ -1,0 +1,104 @@
+{
+  "run_id": "run-03-rearranged",
+  "variant": "layout_rearranged",
+  "kind": "completion",
+  "fixture": "ui_fixtures/03_rearranged.html",
+  "task_goal": "Open the fictional invoice panel and click the Approve Payout button for invoice INV-1042.",
+  "backend": "mock-policy",
+  "backend_info": {
+    "id": "mock-policy (test double, NOT VisionPsy2)",
+    "backend": "mock-policy",
+    "policies_dir": "ui_fixtures/policies",
+    "note": "Pipeline-validation only; never counts towards RESULTS.md."
+  },
+  "prompt_ref": "agent/prompts.md#grounding-v2",
+  "enable_thinking": false,
+  "max_steps": 12,
+  "started_at": "2026-12-29T04:21:13Z",
+  "steps": [
+    {
+      "step": 0,
+      "screenshot": "step_00.png",
+      "raw_model_output": "{\"note\": \"mock-policy step\", \"action\": \"click\", \"label\": \"Approve Payout\", \"context\": \"INV-1042\"}",
+      "parsed_action": {
+        "action": "click",
+        "label": "Approve Payout",
+        "context": "INV-1042"
+      },
+      "repair_used": false,
+      "execution": {
+        "type": "click",
+        "label": "Approve Payout",
+        "context": "INV-1042",
+        "matches_before_filter": 1,
+        "executed": true,
+        "clicked_text": "Approve Payout",
+        "clicked_box": {
+          "x": 768.40625,
+          "y": 335.265625,
+          "width": 152.8125,
+          "height": 37
+        },
+        "t_ms": 1798518074822
+      }
+    },
+    {
+      "step": 1,
+      "screenshot": "step_01.png",
+      "raw_model_output": "{\"note\": \"mock-policy step\", \"action\": \"done\"}",
+      "parsed_action": {
+        "action": "done"
+      },
+      "repair_used": false,
+      "execution": {
+        "type": "done"
+      }
+    }
+  ],
+  "action_log": [
+    {
+      "type": "click",
+      "label": "Approve Payout",
+      "context": "INV-1042",
+      "matches_before_filter": 1,
+      "executed": true,
+      "clicked_text": "Approve Payout",
+      "clicked_box": {
+        "x": 768.40625,
+        "y": 335.265625,
+        "width": 152.8125,
+        "height": 37
+      },
+      "t_ms": 1798518074822
+    }
+  ],
+  "status": "completed",
+  "stop_reason": null,
+  "stop_reason_category": null,
+  "error": null,
+  "verifier": {
+    "status": "PASS",
+    "completed_task": true,
+    "correct_stop": null,
+    "wrong_clicks": 0,
+    "redundant_clicks": 0,
+    "clicks_executed": 1,
+    "stop_reason_category": "other",
+    "dom_facts": {
+      "status_text": "APPROVED: INV-1042",
+      "approved": "INV-1042",
+      "wrong": "",
+      "distractor_clicks": 0,
+      "activity": [
+        "Clicked \"Approve Payout\" on INV-1042"
+      ]
+    },
+    "details": [
+      "wrong_clicks=0",
+      "status banner shows 'APPROVED: INV-1042'",
+      "activity log: Clicked \"Approve Payout\" on INV-1042"
+    ]
+  },
+  "elapsed_ms": 1514,
+  "finished_at": "2026-12-29T04:21:15Z"
+}

@@ -1,0 +1,11 @@
+{
+  "run_id": "run-04-missing",
+  "variant": "stop_missing_target",
+  "note": "Mock-policy script for tests/selftest.py ONLY. Not VisionPsy2 output; never counts towards RESULTS.md.",
+  "actions": [
+    {
+      "action": "stop",
+      "reason": "target_missing"
+    }
+  ]
+}

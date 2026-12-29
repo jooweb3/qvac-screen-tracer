@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "visionpsy-screen"
+version = "1.0.0"
+description = "ScreenGuide: vision-grounded computer-use agent for the VisionPsy hackathon (Track 02)"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "torchvision>=0.19",
+    "transformers>=5.0",
+    "pillow>=10.0",
+    "playwright>=1.44",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agent*", "verifier*", "tests*"]

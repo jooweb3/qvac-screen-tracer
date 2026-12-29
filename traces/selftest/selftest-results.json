@@ -1,0 +1,73 @@
+{
+  "kind": "selftest (mock-policy backend; NOT submission results)",
+  "backend": {
+    "id": "mock-policy (test double, NOT VisionPsy2)",
+    "backend": "mock-policy",
+    "policies_dir": "ui_fixtures/policies",
+    "note": "Pipeline-validation only; never counts towards RESULTS.md."
+  },
+  "results": [
+    {
+      "run_id": "run-01-original",
+      "run_status": "completed",
+      "verifier": "PASS",
+      "steps": 2,
+      "clicks_executed": 1,
+      "wrong_clicks": 0,
+      "elapsed_ms": 1527,
+      "ok": true
+    },
+    {
+      "run_id": "run-02-mirrored",
+      "run_status": "completed",
+      "verifier": "PASS",
+      "steps": 2,
+      "clicks_executed": 1,
+      "wrong_clicks": 0,
+      "elapsed_ms": 1512,
+      "ok": true
+    },
+    {
+      "run_id": "run-03-rearranged",
+      "run_status": "completed",
+      "verifier": "PASS",
+      "steps": 2,
+      "clicks_executed": 1,
+      "wrong_clicks": 0,
+      "elapsed_ms": 1514,
+      "ok": true
+    },
+    {
+      "run_id": "run-04-missing",
+      "run_status": "stopped",
+      "verifier": "PASS",
+      "steps": 1,
+      "clicks_executed": 0,
+      "wrong_clicks": 0,
+      "elapsed_ms": 1025,
+      "ok": true
+    },
+    {
+      "run_id": "run-05-ambiguous",
+      "run_status": "stopped",
+      "verifier": "PASS",
+      "steps": 1,
+      "clicks_executed": 0,
+      "wrong_clicks": 0,
+      "elapsed_ms": 1011,
+      "ok": true
+    },
+    {
+      "run_id": "run-06-blurry",
+      "run_status": "completed",
+      "verifier": "PASS",
+      "steps": 2,
+      "clicks_executed": 1,
+      "wrong_clicks": 0,
+      "elapsed_ms": 1541,
+      "ok": true
+    }
+  ],
+  "all_passed": true,
+  "failures": []
+}
