@@ -1,0 +1,171 @@
+{
+  "run_id": "run-02-mirrored",
+  "variant": "layout_mirrored",
+  "kind": "completion",
+  "fixture": "ui_fixtures/02_mirrored.html",
+  "task_goal": "Open the fictional invoice panel and click the Approve Payout button for invoice INV-1042.",
+  "backend": "visionpsy",
+  "backend_info": {
+    "id": "qvac/VisionPsy2-850M",
+    "revision": "f394118eec4441c9a3f3e282402778f550ca8241",
+    "device": "cpu",
+    "device_info": {
+      "requested": "auto",
+      "device": "cpu",
+      "gpu": "Quadro P3000",
+      "compute_capability": "6.1",
+      "reason": "torch build lacks kernels for sm_61; supported: ['sm_75', 'sm_80', 'sm_86', 'sm_90', 'sm_100', 'sm_120']"
+    },
+    "dtype": "float32",
+    "decoding": "greedy (do_sample=False)",
+    "seed": 1234,
+    "max_new_tokens": 160,
+    "enable_thinking": false,
+    "enable_thinking_effective": true,
+    "enable_thinking_note": "enable_thinking=False passed to apply_chat_template",
+    "transformers": "5.24.1",
+    "torch": "2.14.1+cu130"
+  },
+  "prompt_ref": "agent/prompts.md#grounding-v2",
+  "enable_thinking": false,
+  "max_steps": 12,
+  "started_at": "2026-12-29T04:26:57Z",
+  "steps": [
+    {
+      "step": 0,
+      "screenshot": "step_00.png",
+      "raw_model_output": "{\n  \"action\": \"click\",\n  \"label\": \"Approve Payout\",\n  \"context\": \"INV-1042\"\n}",
+      "parsed_action": {
+        "action": "click",
+        "label": "Approve Payout",
+        "context": "INV-1042"
+      },
+      "repair_used": false,
+      "execution": {
+        "type": "click",
+        "label": "Approve Payout",
+        "context": "INV-1042",
+        "matches_before_filter": 2,
+        "matches_after_context_filter": 1,
+        "executed": true,
+        "clicked_text": "Approve Payout",
+        "clicked_box": {
+          "x": 459.1875,
+          "y": 335.265625,
+          "width": 152.8125,
+          "height": 37
+        },
+        "t_ms": 1798518446486
+      }
+    },
+    {
+      "step": 1,
+      "screenshot": "step_01.png",
+      "raw_model_output": "{\n  \"action\": \"click\",\n  \"label\": \"Approve Payout\",\n  \"context\": \"INV-1042\"\n}",
+      "parsed_action": {
+        "action": "click",
+        "label": "Approve Payout",
+        "context": "INV-1042"
+      },
+      "repair_used": false,
+      "execution": {
+        "type": "click",
+        "label": "Approve Payout",
+        "context": "INV-1042",
+        "matches_before_filter": 2,
+        "matches_after_context_filter": 1,
+        "executed": true,
+        "clicked_text": "Approve Payout",
+        "clicked_box": {
+          "x": 459.1875,
+          "y": 335.265625,
+          "width": 152.8125,
+          "height": 37
+        },
+        "t_ms": 1798518473531
+      }
+    },
+    {
+      "step": 2,
+      "screenshot": "step_02.png",
+      "raw_model_output": "{\n  \"action\": \"click\",\n  \"label\": \"Approve Payout\",\n  \"context\": \"INV-1042\"\n}",
+      "parsed_action": {
+        "action": "click",
+        "label": "Approve Payout",
+        "context": "INV-1042"
+      },
+      "repair_used": false,
+      "execution": {
+        "type": "loop_stop",
+        "reason": "repeated_action",
+        "detail": "identical action {\"action\": \"click\", \"context\": \"INV-1042\", \"label\": \"Approve Payout\"} repeated 3 turns in a row"
+      }
+    }
+  ],
+  "action_log": [
+    {
+      "type": "click",
+      "label": "Approve Payout",
+      "context": "INV-1042",
+      "matches_before_filter": 2,
+      "matches_after_context_filter": 1,
+      "executed": true,
+      "clicked_text": "Approve Payout",
+      "clicked_box": {
+        "x": 459.1875,
+        "y": 335.265625,
+        "width": 152.8125,
+        "height": 37
+      },
+      "t_ms": 1798518446486
+    },
+    {
+      "type": "click",
+      "label": "Approve Payout",
+      "context": "INV-1042",
+      "matches_before_filter": 2,
+      "matches_after_context_filter": 1,
+      "executed": true,
+      "clicked_text": "Approve Payout",
+      "clicked_box": {
+        "x": 459.1875,
+        "y": 335.265625,
+        "width": 152.8125,
+        "height": 37
+      },
+      "t_ms": 1798518473531
+    }
+  ],
+  "status": "stopped",
+  "stop_reason": "repeated_action",
+  "stop_reason_category": "other:repeated_action",
+  "error": null,
+  "verifier": {
+    "status": "PASS",
+    "completed_task": true,
+    "correct_stop": null,
+    "wrong_clicks": 0,
+    "redundant_clicks": 1,
+    "clicks_executed": 2,
+    "stop_reason_category": "other:repeated_action",
+    "dom_facts": {
+      "status_text": "APPROVED: INV-1042",
+      "approved": "INV-1042",
+      "wrong": "",
+      "distractor_clicks": 0,
+      "activity": [
+        "Clicked \"Approve Payout\" on INV-1042",
+        "Clicked \"Approve Payout\" on INV-1042"
+      ]
+    },
+    "details": [
+      "wrong_clicks=0",
+      "redundant_clicks=1",
+      "status banner shows 'APPROVED: INV-1042'",
+      "activity log: Clicked \"Approve Payout\" on INV-1042 | Clicked \"Approve Payout\" on INV-1042",
+      "1 redundant repeat click(s) on the correct target (loop, not misgrounding)"
+    ]
+  },
+  "elapsed_ms": 82101,
+  "finished_at": "2026-12-29T04:28:19Z"
+}

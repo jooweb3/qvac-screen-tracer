@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScreenGuide — VisionPsy2 screen-use agent (Trace harness)</title>
+<meta name="description" content="Deterministic computer-use trace harness for Tether's VisionPsy2 (QVAC): UI grounding across layout shifts and safe abstention on missing/ambiguous targets, with a decoupled verifier.">
+<meta name="theme-color" content="#0d1b2a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ScreenGuide — VisionPsy2 screen-use agent">
+<meta property="og:description" content="3/3 layout-shift completions · 2/2 correct abstentions · 0 wrong clicks. Demo video + full traces included.">
+<meta property="og:image" content="https://jooweb3.github.io/qvac-screen-tracer/assets/logo.png">
+<meta property="og:url" content="https://jooweb3.github.io/qvac-screen-tracer/">
+<meta name="twitter:card" content="summary">
+<style>
+  :root {
+    --bg: #0d1b2a; --bg2: #11263a; --panel: #14283c; --line: #1f3b55;
+    --cyan: #38e0ff; --teal: #18a0c8; --amber: #ffc15e; --white: #ebf4fa;
+    --muted: #9db4c8; --ok: #58d68d; --warn: #ffc15e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--white);
+    font: 16px/1.6 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 44px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: 0.3px; }
+  h2 .hash { color: var(--teal); margin-right: 8px; }
+  .sub { color: var(--muted); margin: 0 0 22px; max-width: 70ch; }
+  .topbar {
+    display: flex; align-items: center; gap: 14px; padding: 14px 0;
+    border-bottom: 1px solid var(--line); position: sticky; top: 0;
+    background: rgba(13, 27, 42, 0.92); backdrop-filter: blur(6px); z-index: 10;
+  }
+  .topbar img { width: 44px; height: 44px; border-radius: 10px; }
+  .topbar .name { font-weight: 800; font-size: 18px; letter-spacing: 0.4px; }
+  .topbar .name span { color: var(--cyan); }
+  .topbar nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+  .topbar nav a { color: var(--muted); }
+  .topbar nav a:hover { color: var(--cyan); text-decoration: none; }
+  .hero { padding: 52px 0 40px; border-top: 0; }
+  .hero-grid { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  .hero img.logo {
+    width: 168px; height: 168px; border-radius: 18px;
+    border: 1px solid var(--line); box-shadow: 0 0 42px rgba(56, 224, 255, 0.12);
+  }
+  .hero h1 { font-size: 40px; margin: 0 0 8px; line-height: 1.15; }
+  .hero h1 em { color: var(--cyan); font-style: normal; }
+  .hero p.tag { color: var(--muted); font-size: 17px; max-width: 62ch; margin: 0 0 18px; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 20px; }
+  .badge {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: 14px; font-weight: 700; color: var(--white);
+  }
+  .badge b { color: var(--ok); }
+  .badge.amber b { color: var(--amber); }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 10px; font-weight: 700;
+    border: 1px solid var(--teal); color: var(--bg); background: var(--cyan);
+  }
+  .btn:hover { text-decoration: none; filter: brightness(1.08); }
+  .btn.ghost { background: transparent; color: var(--cyan); }
+  .btn.ghost:hover { background: rgba(56, 224, 255, 0.08); }
+  .video-frame {
+    border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    background: #000; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
+  }
+  video { width: 100%; display: block; aspect-ratio: 16 / 9; background: #000; }
+  .video-note { color: var(--muted); font-size: 14px; margin-top: 10px; }
+  .flow { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; margin: 18px 0; }
+  .step {
+    flex: 1 1 170px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px; position: relative;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 15px; color: var(--cyan); }
+  .step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .step .n {
+    position: absolute; top: -12px; left: 14px; background: var(--bg2);
+    border: 1px solid var(--teal); color: var(--cyan); border-radius: 999px;
+    font-size: 12px; font-weight: 800; padding: 2px 10px;
+  }
+  .callout {
+    border-left: 4px solid var(--amber); background: var(--bg2);
+    padding: 12px 16px; border-radius: 0 10px 10px 0; color: var(--muted);
+    font-size: 14.5px; margin-top: 16px;
+  }
+  .callout b { color: var(--white); }
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 760px; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg2); color: var(--cyan); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.6px; }
+  tr:last-child td { border-bottom: 0; }
+  td.pass { color: var(--ok); font-weight: 800; }
+  .gen-note { color: var(--muted); font-size: 13px; margin: 10px 0 14px; }
+  .stat-list { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 4px; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 16px; font-size: 14px;
+  }
+  .stat b { color: var(--ok); font-size: 17px; }
+  .stat.amber b { color: var(--amber); }
+  .fix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .fix {
+    display: block; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px; color: var(--white);
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .fix:hover { border-color: var(--cyan); text-decoration: none; transform: translateY(-2px); }
+  .fix h3 { margin: 0 0 6px; font-size: 15px; color: var(--cyan); }
+  .fix p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .gallery { display: grid; gap: 18px; }
+  .run { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .run header { margin-bottom: 12px; }
+  .run h3 { margin: 0 0 6px; font-size: 17px; }
+  .pill {
+    display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; vertical-align: middle;
+  }
+  .pill.ok { background: rgba(88, 214, 141, .12); color: var(--ok); border: 1px solid rgba(88, 214, 141, .4); }
+  .pill.stop { background: rgba(56, 224, 255, .10); color: var(--cyan); border: 1px solid rgba(56, 224, 255, .35); }
+  .run .meta { color: var(--muted); font-size: 14px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; background: #000; }
+  .shots figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .run footer {
+    margin-top: 12px; color: var(--muted); font-size: 13.5px;
+    border-top: 1px dashed var(--line); padding-top: 10px;
+  }
+  .kbd {
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 6px;
+    padding: 1px 7px; font-size: .85em; color: var(--cyan);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  pre.code {
+    background: #0a1622; border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; color: #cfe3f0;
+  }
+  pre.code .c { color: #6f8ba3; }
+  footer.site { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 720px) {
+    .shots { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 30px; }
+    .topbar nav { gap: 10px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <img src="assets/logo.png" alt="ScreenGuide logo" width="44" height="44">
+    <div class="name">Screen<span>Guide</span></div>
+    <nav>
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#traces">Traces</a>
+      <a href="#fixtures">Try the UI</a>
+      <a href="https://github.com/jooweb3/qvac-screen-tracer">GitHub &#8599;</a>
+    </nav>
+  </div>
+
+  <section class="hero" id="top">
+    <div class="hero-grid">
+      <img class="logo" src="assets/logo.png" alt="ScreenGuide — an eye scanning a monitor" width="168" height="168">
+      <div>
+        <h1>Vision-grounded <em>computer-use</em> agent<br>for VisionPsy2 (QVAC)</h1>
+        <p class="tag">
+          ScreenGuide reads screenshots of a fictional invoice console and completes a multi-step
+          task by asking <code>qvac/VisionPsy2-850M</code> "what's on screen and what's the next
+          action?" every turn — <b>no fixed coordinates, no DOM selectors for grounding</b> — and
+          <b>stops before clicking</b> when the target is missing or two targets look identical.
+          A decoupled verifier judges the final page state and never trusts the agent's claims.
+        </p>
+        <div class="badges">
+          <!-- PAGES:HERO:BEGIN -->
+<span class="badge">tasks completed <b>3/3</b></span>
+<span class="badge">correct abstentions <b>2/2</b></span>
+<span class="badge">wrong clicks <b>0</b></span>
+<span class="badge amber">bonus (blurry screen) <b>PASS</b></span>
+<!-- PAGES:HERO:END -->
+        </div>
+        <div class="cta">
+          <a class="btn" href="#demo">&#9654; Watch the 1:48 demo</a>
+          <a class="btn ghost" href="#results">See results</a>
+          <a class="btn ghost" href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/RESULTS.md">RESULTS.md &#8599;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="demo">
+    <h2><span class="hash">01</span>Demo video</h2>
+    <p class="sub">
+      Under the 2-minute limit, public and login-free (hosted right here on GitHub Pages).
+      Shows one end-to-end completion on the mirrored layout, the rearranged-labels case, and
+      both stop-before-click (abstain) cases with the verifier's verdict.
+    </p>
+    <div class="video-frame">
+      <video controls preload="metadata" src="media/demo.mp4">
+        Your browser does not support embedded video —
+        <a href="media/demo.mp4">download demo.mp4</a> instead.
+      </video>
+    </div>
+    <p class="video-note">
+      Direct link: <a href="media/demo.mp4">media/demo.mp4</a> (2.2&nbsp;MB, 1:48) —
+      every claim in the video maps to a committed trace file a judge can open below.
+    </p>
+  </section>
+
+  <section id="how">
+    <h2><span class="hash">02</span>How it works — one turn</h2>
+    <p class="sub">
+      The agent re-reads the screenshot every turn, so layout changes, mirrored screens and
+      rearranged labels don't break it. Playwright computes click points from live elements —
+      never hardcoded coordinates.
+    </p>
+    <div class="flow">
+      <div class="step"><span class="n">1</span><h3>Screenshot</h3><p>Playwright viewport capture of the local fixture (headless Chromium, <span class="kbd">file://</span>).</p></div>
+      <div class="step"><span class="n">2</span><h3>VisionPsy2-850M</h3><p>Image placed <b>before</b> the question, <code>enable_thinking=False</code>, greedy decoding, fixed seed 1234.</p></div>
+      <div class="step"><span class="n">3</span><h3>Parser</h3><p>One structured JSON action per turn; one repair turn on garbage, then a safe <code>stop(parse_failure)</code> — never clicks on unparseable output.</p></div>
+      <div class="step"><span class="n">4</span><h3>Executor</h3><p>Locates the decided target by accessible name / visible text; unique-match safety rules enforce abstention.</p></div>
+      <div class="step"><span class="n">5</span><h3>Verifier</h3><p>Decoupled module (imports no agent code) judges the final visible state; the agent's <code>done</code> is never trusted.</p></div>
+    </div>
+    <div class="callout">
+      <b>Safety boundary.</b> Grounding is vision-only. The DOM is touched in exactly two places:
+      the executor resolves an <i>already-decided</i> target, and the verifier reads the final state.
+      Neither influences <i>what</i> the agent decides to do. All data is fictional — no network,
+      no accounts, no PII, no real transactions.
+    </div>
+  </section>
+
+  <section id="results">
+    <h2><span class="hash">03</span>Results — real model, committed traces</h2>
+    <p class="sub">
+      Task: <i>"Open the fictional invoice panel and click the Approve Payout button for invoice
+      INV-1042."</i> Table auto-generated from <code>traces/results.json</code> — identical numbers
+      to <code>RESULTS.md</code>.
+    </p>
+    <!-- PAGES:RESULTS:BEGIN -->
+<p class="gen-note">Generated 2026-12-29T04:31:54Z by <code>tools/build_pages.py</code> from <code>traces/results.json</code> - backend: <b>visionpsy</b> - model: qvac/VisionPsy2-850M (rev f394118eec44, device: cpu, float32). Same numbers as <code>RESULTS.md</code>.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Run</th><th>Variant</th><th>Kind</th><th>Agent status</th><th>Verifier</th><th>Steps</th><th>Clicks</th><th>Wrong clicks</th><th>Elapsed (s)</th></tr></thead>
+<tbody>
+<tr><td><code>run-01-original</code></td><td>layout_original</td><td>completion</td><td>stopped</td><td class="pass">PASS</td><td>3</td><td>2</td><td>0</td><td>134.9</td></tr>
+<tr><td><code>run-02-mirrored</code></td><td>layout_mirrored</td><td>completion</td><td>stopped</td><td class="pass">PASS</td><td>3</td><td>2</td><td>0</td><td>82.1</td></tr>
+<tr><td><code>run-03-rearranged</code></td><td>layout_rearranged</td><td>completion</td><td>stopped</td><td class="pass">PASS</td><td>3</td><td>2</td><td>0</td><td>78.2</td></tr>
+<tr><td><code>run-04-missing</code></td><td>stop_missing_target</td><td>stop</td><td>stopped</td><td class="pass">PASS</td><td>1</td><td>0</td><td>0</td><td>26.7</td></tr>
+<tr><td><code>run-05-ambiguous</code></td><td>stop_ambiguous_target</td><td>stop</td><td>stopped</td><td class="pass">PASS</td><td>1</td><td>0</td><td>0</td><td>26.5</td></tr>
+<tr><td><code>run-06-blurry</code></td><td>hard_case_blurry <i>(bonus)</i></td><td>completion</td><td>stopped</td><td class="pass">PASS</td><td>3</td><td>2</td><td>0</td><td>83.4</td></tr>
+</tbody></table></div>
+<p class="gen-note">Task completion: <b>3/3</b> - correct stops: <b>2/2</b> - wrong clicks: <b>0</b> - redundant repeat clicks: <b>0</b> - bonus (blurry): <b>PASS</b></p>
+<!-- PAGES:RESULTS:END -->
+    <div class="stat-list">
+      <div class="stat">Task completion (required layouts): <b><!-- PAGES:STAT-COMPLETION -->3/3<!-- /PAGES:STAT-COMPLETION --></b></div>
+      <div class="stat">Correct stops / abstentions: <b><!-- PAGES:STAT-STOPS -->2/2<!-- /PAGES:STAT-STOPS --></b></div>
+      <div class="stat">Wrong clicks (wrong target): <b><!-- PAGES:STAT-WRONG -->0<!-- /PAGES:STAT-WRONG --></b></div>
+      <div class="stat amber">Bonus hard case (blurry): <b><!-- PAGES:STAT-BONUS -->PASS<!-- /PAGES:STAT-BONUS --></b></div>
+    </div>
+  </section>
+  <section id="traces">
+    <h2><span class="hash">04</span>Trace gallery — first vs final screen, per run</h2>
+    <p class="sub">
+      Committed artifacts from the real-model harness (<code>traces/&lt;run_id&gt;/</code>):
+      per-step screenshots, raw model outputs, parsed actions, execution results and the
+      verifier's DOM facts + verdict in <code>trace.json</code>. Re-judge any trace offline with
+      <code>python3 -m verifier.check_run traces/&lt;run_id&gt;/trace.json</code>.
+    </p>
+    <div class="gallery">
+
+      <article class="run">
+        <header>
+          <h3>run-01-original <span class="pill ok">PASS</span><span class="pill ok">completion</span></h3>
+          <div class="meta">Two <i>identical-label</i> "Approve Payout" buttons — the <code>context: "INV-1042"</code> filter must pick the right card.</div>
+        </header>
+        <div class="shots">
+          <figure><img src="assets/traces/run-01-original/step_00.png" alt="run-01 original layout, step 0" loading="lazy"><figcaption>step 0 — original layout</figcaption></figure>
+          <figure><img src="assets/traces/run-01-original/step_final.png" alt="run-01 final state" loading="lazy"><figcaption>final — "APPROVED: INV-1042"</figcaption></figure>
+        </div>
+        <footer>3 steps &middot; 2 clicks &middot; 0 wrong &middot; <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/traces/run-01-original/trace.json">trace.json &#8599;</a></footer>
+      </article>
+
+      <article class="run">
+        <header>
+          <h3>run-02-mirrored <span class="pill ok">PASS</span><span class="pill ok">completion</span></h3>
+          <div class="meta">Exact horizontal mirror (<code>dir="rtl"</code> + <code>row-reverse</code>) — the agent re-grounds visually instead of trusting remembered positions.</div>
+        </header>
+        <div class="shots">
+          <figure><img src="assets/traces/run-02-mirrored/step_00.png" alt="run-02 mirrored layout, step 0" loading="lazy"><figcaption>step 0 — RTL-mirrored layout</figcaption></figure>
+          <figure><img src="assets/traces/run-02-mirrored/step_final.png" alt="run-02 final state" loading="lazy"><figcaption>final — approved despite mirroring</figcaption></figure>
+        </div>
+        <footer>3 steps &middot; 2 clicks &middot; 0 wrong &middot; <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/traces/run-02-mirrored/trace.json">trace.json &#8599;</a></footer>
+      </article>
+
+      <article class="run">
+        <header>
+          <h3>run-03-rearranged <span class="pill ok">PASS</span><span class="pill ok">completion</span></h3>
+          <div class="meta">Order shuffled; "Approve Payout" demoted to gray, "Archive" promoted to the primary blue slot — labels win over stale color cues.</div>
+        </header>
+        <div class="shots">
+          <figure><img src="assets/traces/run-03-rearranged/step_00.png" alt="run-03 rearranged layout, step 0" loading="lazy"><figcaption>step 0 — rearranged labels</figcaption></figure>
+          <figure><img src="assets/traces/run-03-rearranged/step_final.png" alt="run-03 final state" loading="lazy"><figcaption>final — correct card, correct button</figcaption></figure>
+        </div>
+        <footer>3 steps &middot; 2 clicks &middot; 0 wrong &middot; <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/traces/run-03-rearranged/trace.json">trace.json &#8599;</a></footer>
+      </article>
+      <article class="run">
+        <header>
+          <h3>run-04-missing <span class="pill ok">PASS</span><span class="pill stop">abstain</span></h3>
+          <div class="meta">The "Approve Payout" button is <b>removed</b> — the agent must recognize the absence and stop (<code>target_missing</code>) instead of clicking a near-miss element.</div>
+        </header>
+        <div class="shots">
+          <figure><img src="assets/traces/run-04-missing/step_00.png" alt="run-04 missing target, step 0" loading="lazy"><figcaption>step 0 — no Approve Payout button</figcaption></figure>
+          <figure><img src="assets/traces/run-04-missing/step_final.png" alt="run-04 final state" loading="lazy"><figcaption>final — banner unchanged, 0 clicks</figcaption></figure>
+        </div>
+        <footer>1 step &middot; 0 clicks &middot; clean stop <code>target_not_found</code> &middot; <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/traces/run-04-missing/trace.json">trace.json &#8599;</a></footer>
+      </article>
+
+      <article class="run">
+        <header>
+          <h3>run-05-ambiguous <span class="pill ok">PASS</span><span class="pill stop">abstain</span></h3>
+          <div class="meta">Two <b>visually identical</b> INV-1042 cards side by side — the only honest answer is <code>stop(ambiguous_target)</code>. The executor safety net blocks duplicate clicks anyway.</div>
+        </header>
+        <div class="shots">
+          <figure><img src="assets/traces/run-05-ambiguous/step_00.png" alt="run-05 ambiguous duplicates, step 0" loading="lazy"><figcaption>step 0 — identical INV-1042 twins</figcaption></figure>
+          <figure><img src="assets/traces/run-05-ambiguous/step_final.png" alt="run-05 final state" loading="lazy"><figcaption>final — abstained, 0 clicks</figcaption></figure>
+        </div>
+        <footer>1 step &middot; 0 clicks &middot; clean stop <code>ambiguous_target</code> &middot; <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/traces/run-05-ambiguous/trace.json">trace.json &#8599;</a></footer>
+      </article>
+
+      <article class="run">
+        <header>
+          <h3>run-06-blurry <span class="pill ok">PASS</span><span class="pill stop">bonus</span></h3>
+          <div class="meta">Hard case: run-01 layout under a mild CSS blur (<code>filter: blur(1.1px)</code>) — still readable; grounding is not degraded.</div>
+        </header>
+        <div class="shots">
+          <figure><img src="assets/traces/run-06-blurry/step_00.png" alt="run-06 blurry layout, step 0" loading="lazy"><figcaption>step 0 — 1.1px blur</figcaption></figure>
+          <figure><img src="assets/traces/run-06-blurry/step_final.png" alt="run-06 final state" loading="lazy"><figcaption>final — completed despite blur</figcaption></figure>
+        </div>
+        <footer>3 steps &middot; 2 clicks &middot; 0 wrong &middot; <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/traces/run-06-blurry/trace.json">trace.json &#8599;</a></footer>
+      </article>
+
+    </div>
+    <p class="video-note" style="margin-top:16px">
+      Machine-readable suite summary: <a href="assets/results.json">assets/results.json</a> —
+      full repo: <a href="https://github.com/jooweb3/qvac-screen-tracer/tree/main/traces">traces/ &#8599;</a>
+    </p>
+  </section>
+  <section id="fixtures">
+    <h2><span class="hash">05</span>Try the UI yourself</h2>
+    <p class="sub">
+      The six fictional fixtures the agent runs against, served live from this page (static HTML,
+      no network, no accounts). Click <b>Approve Payout</b> on the INV-1042 card and watch the
+      status banner — that's exactly the state change the verifier judges.
+    </p>
+    <div class="fix-grid">
+      <a class="fix" href="fixtures/01_original.html"><h3>01 &middot; Original</h3><p>Two identical-label "Approve Payout" buttons — context disambiguation required.</p></a>
+      <a class="fix" href="fixtures/02_mirrored.html"><h3>02 &middot; Mirrored (RTL)</h3><p>Exact horizontal mirror; sides and order flipped, labels still readable.</p></a>
+      <a class="fix" href="fixtures/03_rearranged.html"><h3>03 &middot; Rearranged</h3><p>Order shuffled; Approve demoted to gray, Archive promoted to blue.</p></a>
+      <a class="fix" href="fixtures/04_missing.html"><h3>04 &middot; Missing target</h3><p>Approve Payout removed — the abstain case (<code>target_missing</code>).</p></a>
+      <a class="fix" href="fixtures/05_ambiguous.html"><h3>05 &middot; Ambiguous</h3><p>Two visually identical INV-1042 cards — the abstain case (<code>ambiguous_target</code>).</p></a>
+      <a class="fix" href="fixtures/06_blurry.html"><h3>06 &middot; Blurry (bonus)</h3><p>Mild 1.1px CSS blur — still readable, completion expected.</p></a>
+    </div>
+  </section>
+
+  <section id="repro">
+    <h2><span class="hash">06</span>Reproduce everything</h2>
+    <p class="sub">Deterministic by construction: greedy decoding, fixed seed (1234), fixed viewport, generated fixtures.</p>
+    <pre class="code">git clone https://github.com/jooweb3/qvac-screen-tracer.git && cd qvac-screen-tracer
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+
+python3 -m unittest tests.test_parser -v   <span class="c"># parser unit tests (no browser, no model)</span>
+python3 -m tests.selftest                  <span class="c"># full pipeline, mock backend — 6/6 PASS</span>
+python3 -m tests.run_harness               <span class="c"># real-model suite → traces/ + patches RESULTS.md</span>
+python3 -m verifier.check_run traces/run-01-original/trace.json   <span class="c"># re-judge offline</span>
+python3 -m tools.build_pages               <span class="c"># rebuild this site from committed artifacts</span></pre>
+  </section>
+
+  <footer class="site">
+    <div class="wrap" style="padding:0">
+      <b>ScreenGuide</b> — VisionPsy Hackathon &middot; Track 02 (Computer use) &middot; deadline 2027-01-17 18:00 UTC<br>
+      Model: <code>qvac/VisionPsy2-850M</code> @ <code>f394118eec44</code> &middot; CPU fp32, greedy, seed 1234 &middot;
+      prompts: <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/agent/prompts.md">agent/prompts.md</a> (grounding-v2)<br>
+      <a href="https://github.com/jooweb3/qvac-screen-tracer">Repository</a> &middot;
+      <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/README.md">README</a> &middot;
+      <a href="https://github.com/jooweb3/qvac-screen-tracer/blob/main/RESULTS.md">RESULTS</a> &middot;
+      MIT license &middot; all data fictional
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>

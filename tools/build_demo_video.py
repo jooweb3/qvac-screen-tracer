@@ -2,16 +2,18 @@
 
 Pipeline: per-line still image (trace screenshot or PIL text card) +
 gTTS narration (pitch-shifted toward a male voice) -> per-line mp4 ->
-ffmpeg concat -> burn small-font ASS subtitles -> ../private-docs/demo_video/demo.mp4.
+ffmpeg concat -> burn small-font ASS subtitles -> $VISIONPSY_DOCS_DIR/demo_video/demo.mp4.
 
-Run:  .venv/bin/python -m tools.build_demo_video
+Run:  VISIONPSY_DOCS_DIR=/path/to/private-docs .venv/bin/python -m tools.build_demo_video
 Deps: ffmpeg on PATH, gTTS + Pillow.
-Output is gitignored (uploaded to a public link for submission).
+Output lives OUTSIDE the public repo; tools/build_pages.py then copies it into
+docs/media/ so GitHub Pages serves it as a public, login-free link.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -21,7 +23,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parent.parent
 TRACES = REPO / "traces"
-OUT_DIR = REPO.parent / "private-docs" / "demo_video"
+_docs = os.environ.get("VISIONPSY_DOCS_DIR", "")
+if not _docs:
+    raise SystemExit(
+        "Set VISIONPSY_DOCS_DIR to your non-public docs folder, e.g.\n"
+        "  VISIONPSY_DOCS_DIR=../my-private-docs .venv/bin/python -m tools.build_demo_video"
+    )
+OUT_DIR = Path(_docs).expanduser() / "demo_video"
 W, H = 1280, 720
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 F_TITLE = str(FONT_DIR / "DejaVuSans-Bold.ttf")

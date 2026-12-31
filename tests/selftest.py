@@ -32,7 +32,9 @@ def main() -> int:
     ap.add_argument("--traces-dir", default="traces/selftest")
     args = ap.parse_args()
 
-    backend = MockPolicyBackend(policies_dir=REPO_ROOT / "ui_fixtures" / "policies")
+    # Relative on purpose: backend_info.policies_dir lands in the committed
+    # trace JSON — never record machine-absolute paths in public artifacts.
+    backend = MockPolicyBackend(policies_dir="ui_fixtures/policies")
     results = []
     failures = []
 

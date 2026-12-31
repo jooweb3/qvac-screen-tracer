@@ -1,0 +1,56 @@
+name: deploy-pages
+
+# Deploys the GitHub Pages site from the committed docs/ folder.
+# One-time manual step: Settings -> Pages -> Source: "GitHub Actions".
+# Rebuild locally with:  python3 -m tools.build_pages
+# (media refresh from the private folder: VISIONPSY_DOCS_DIR=... python3 -m tools.build_pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build site (docs/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Regenerates docs/ from committed artifacts (stdlib only). VISIONPSY_DOCS_DIR
+      # is unset on CI, so the committed docs/media/demo.mp4 + docs/assets/logo.png
+      # are kept as-is — the site is self-contained.
+      - name: Build site
+        run: python -m tools.build_pages
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    name: deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

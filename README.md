@@ -10,6 +10,13 @@ hidden page data, no live accounts, and no real transactions** — only
 fictional fixtures. It also **stops before clicking** when the target is
 missing or when two targets look identical.
 
+**Live site (GitHub Pages):** <https://jooweb3.github.io/qvac-screen-tracer/> —
+demo video, auto-generated results table, trace gallery and the six live UI
+fixtures. Served from the committed [`docs/`](docs/) folder by
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to
+`main`; rebuild locally with `python3 -m tools.build_pages` (one-time: repo
+Settings → Pages → Source: **GitHub Actions**).
+
 ## How it works
 
 ```
@@ -53,12 +60,19 @@ visionpsy-screen/
 │   └── policies/              ← mock-policy scripts (selftest ONLY)
 ├── tools/
 │   ├── build_fixtures.py      ← regenerates fixtures + policies (single source)
+│   ├── build_pages.py         ← rebuilds the docs/ Pages site from committed artifacts
+│   ├── build_demo_video.py    ← generates the demo video (needs VISIONPSY_DOCS_DIR)
+│   ├── build_logo.py          ← generates logo.png (needs VISIONPSY_DOCS_DIR)
 │   └── smoke_model.py         ← loads model, runs one real inference
 ├── tests/
 │   ├── manifest.py            ← run definitions (5 required + 1 bonus)
 │   ├── selftest.py            ← pipeline validation w/ mock backend (no model)
 │   ├── run_harness.py         ← real harness → traces/ + results.json + RESULTS.md
 │   └── test_parser.py         ← parser unit tests (stdlib unittest)
+├── docs/                      ← GitHub Pages site (index.html + fixture/trace/media copies)
+├── .github/workflows/
+│   ├── ci.yml                 ← parser tests + selftest + site build check
+│   └── pages.yml              ← deploys docs/ to GitHub Pages (push to main)
 └── traces/                    ← committed artifacts: screenshots + trace.json
 ```
 
@@ -95,6 +109,9 @@ python3 -m tests.run_harness
 
 # 4) re-judge stored traces offline (verifier CLI, no browser needed)
 python3 -m verifier.check_run traces/run-01-original/trace.json
+
+# 5) rebuild the GitHub Pages site under docs/ from committed artifacts
+python3 -m tools.build_pages
 
 # regenerate fixtures/policies after editing tools/build_fixtures.py
 python3 tools/build_fixtures.py

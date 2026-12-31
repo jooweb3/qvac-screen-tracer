@@ -130,7 +130,9 @@ def main() -> int:
         print("WARNING: mock-policy backend — pipeline check only, RESULTS.md untouched.")
         from agent.model import MockPolicyBackend
 
-        backend = MockPolicyBackend(policies_dir=REPO_ROOT / "ui_fixtures" / "policies")
+        # Relative on purpose: backend_info.policies_dir lands in the committed
+        # trace JSON — never record machine-absolute paths in public artifacts.
+        backend = MockPolicyBackend(policies_dir="ui_fixtures/policies")
     else:
         from agent.model import VisionPsy2Backend
 

@@ -14,7 +14,7 @@
       "steps": 2,
       "clicks_executed": 1,
       "wrong_clicks": 0,
-      "elapsed_ms": 1527,
+      "elapsed_ms": 1802,
       "ok": true
     },
     {
@@ -24,7 +24,7 @@
       "steps": 2,
       "clicks_executed": 1,
       "wrong_clicks": 0,
-      "elapsed_ms": 1512,
+      "elapsed_ms": 1519,
       "ok": true
     },
     {
@@ -34,7 +34,7 @@
       "steps": 2,
       "clicks_executed": 1,
       "wrong_clicks": 0,
-      "elapsed_ms": 1514,
+      "elapsed_ms": 1509,
       "ok": true
     },
     {
@@ -44,7 +44,7 @@
       "steps": 1,
       "clicks_executed": 0,
       "wrong_clicks": 0,
-      "elapsed_ms": 1025,
+      "elapsed_ms": 1023,
       "ok": true
     },
     {
@@ -54,7 +54,7 @@
       "steps": 1,
       "clicks_executed": 0,
       "wrong_clicks": 0,
-      "elapsed_ms": 1011,
+      "elapsed_ms": 1029,
       "ok": true
     },
     {
@@ -64,7 +64,7 @@
       "steps": 2,
       "clicks_executed": 1,
       "wrong_clicks": 0,
-      "elapsed_ms": 1541,
+      "elapsed_ms": 1559,
       "ok": true
     }
   ],
